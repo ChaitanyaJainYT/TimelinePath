@@ -280,7 +280,7 @@ function frame(cv,g){
 let video=null;
 function caption(){
  const link=location.protocol==='https:'?location.origin+location.pathname:'https://chaitanyajainyt.github.io/TimelinePath/';
- return `${link}\n\nMy ${$('to').value.slice(0,4)} TimelinePath`}
+ return `My ${$('to').value.slice(0,4)} TimelinePath!\n\nCreate and share yours from ${link}`}
 // phones open their own share sheet, with WhatsApp, Instagram, Snapchat and the rest
 $('share').onclick=async()=>{
  if(!video)return;const text=caption(),data={files:[video],text};
