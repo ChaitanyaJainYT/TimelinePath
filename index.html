@@ -310,8 +310,8 @@ $('exp').onclick=async()=>{
    while(enc.encodeQueueSize>4)await raf();
    if(err)throw err}
   await enc.flush();enc.close();muxer.finalize();
-  video=new File([muxer.target.buffer],'travel-path.mp4',{type:'video/mp4'});$('share').hidden=false;$('panel').hidden=false;$('show').hidden=true;
-  const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download='travel-path.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  video=new File([muxer.target.buffer],'timeline-path.mp4',{type:'video/mp4'});$('share').hidden=false;$('panel').hidden=false;$('show').hidden=true;
+  const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download='timeline-path.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  }catch(e){$('stat').textContent='Export failed: '+e.message}
  rec=false;lock(false);$('exp').textContent='Export video';$('play').textContent='Start animation';
 };
