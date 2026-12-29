@@ -55,6 +55,7 @@ select option{background:#16213d}
  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Animation position">
  <div class="row"><button id="play" disabled>Start animation</button><button id="reset" disabled>Restart</button><button id="more" aria-expanded="false">Settings</button></div>
  <button id="exp" disabled style="width:100%;margin-top:8px">Export video</button>
+ <button id="share" hidden style="width:100%;margin-top:8px;background:#25d366;color:#04210f;font-weight:700">Share video</button>
  <div id="opts" hidden>
   <div class="row"><label>From<br><input id="from" type="date" style="width:100%"></label><label>To<br><input id="to" type="date" style="width:100%"></label></div>
   <label>Speed: <span id="spv"></span><input id="speed" type="range" min="0.2" max="15" step="0.2" value="2"></label>
@@ -276,12 +277,22 @@ function frame(cv,g){
   g.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;g.fillStyle=color;g.fillText(el.textContent,r[0],r[1]+r[3]/2,r[2])}
  g.textBaseline='alphabetic';g.font='11px sans-serif';g.fillStyle='#fff';if($('style').value!=='none'){g.shadowColor='#000';g.shadowBlur=4;g.fillText('Tiles © Esri',10,box.height-10);g.shadowBlur=0};
 }
+let video=null;
+function caption(){
+ const link=location.protocol==='https:'?location.origin+location.pathname:'https://chaitanyajainyt.github.io/TimelinePath/';
+ return `${link}\n\nMy ${$('to').value.slice(0,4)} TimelinePath`}
+// phones open their own share sheet, with WhatsApp, Instagram, Snapchat and the rest
+$('share').onclick=async()=>{
+ if(!video)return;const text=caption(),data={files:[video],text};
+ if(!navigator.canShare?.(data)){$('stat').textContent='Sharing is not supported here. Use the saved video.';return}
+ navigator.clipboard?.writeText(text).catch(()=>{});
+ try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')$('stat').textContent='Could not share. Use the saved video.'}};
 const raf=()=>new Promise(requestAnimationFrame);
 $('exp').onclick=async()=>{
  if(rec){rec=false;return}
  if(busy)return;
  if(!window.VideoEncoder||!window.Mp4Muxer){$('stat').textContent='Video export needs a recent Chrome or Safari';return}
- playing=false;reset();$('opts').hidden=true;
+ playing=false;reset();$('opts').hidden=true;video=null;$('share').hidden=true;
  const box=$('map').getBoundingClientRect(),k=Math.min(2,1920/Math.max(box.width,box.height),Math.sqrt(2e6/box.width/box.height));
  const width=Math.floor(box.width*k/2)*2,height=Math.floor(box.height*k/2)*2;
  const cfg={codec:'avc1.4d0028',width,height,bitrate:6e6,framerate:30};
@@ -299,7 +310,8 @@ $('exp').onclick=async()=>{
    while(enc.encodeQueueSize>4)await raf();
    if(err)throw err}
   await enc.flush();enc.close();muxer.finalize();
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([muxer.target.buffer],{type:'video/mp4'}));a.download='travel-path.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  video=new File([muxer.target.buffer],'travel-path.mp4',{type:'video/mp4'});$('share').hidden=false;$('panel').hidden=false;$('show').hidden=true;
+  const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download='travel-path.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  }catch(e){$('stat').textContent='Export failed: '+e.message}
  rec=false;lock(false);$('exp').textContent='Export video';$('play').textContent='Start animation';
 };
